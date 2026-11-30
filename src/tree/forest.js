@@ -63,10 +63,10 @@ export async function createForest(renderer, options, leafTextures)
         }))
     }
 
-    // Measured like TreeAsset measures a tree: geometry bounds at rest, in world space
+    // Each tree at rest, in world space, as the library measures it (a skinned
+    // mesh with quantized positions can't be measured from its geometry)
     const bounds = new THREE.Box3()
-    for(const leafTree of trees)
-        for(const mesh of leafTree.asset.meshes) bounds.union(mesh.geometry.boundingBox.clone().applyMatrix4(mesh.matrixWorld))
+    for(const leafTree of trees) bounds.union(leafTree.bounds)
 
     return { trees, bounds }
 }

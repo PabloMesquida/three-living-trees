@@ -24,7 +24,7 @@ Every kind of tree the library supports can be tried, alone or several at once:
 | Kind | URL | Trees | What it does |
 | --- | --- | --- | --- |
 | With bones (default) | `?bones=1` | up to 6 | Branches the pointer shakes. The rig runs on the CPU and the skinning on the GPU, per tree |
-| Bones and wind | `?bones=wind` | up to 12 | A Sapling pine with 10 branch bones on a still trunk, swaying in the wind. A capsule the size of a person walks through its lowest branches and shakes them, so some leaves fall. The debug panel turns it off |
+| Bones and wind | `?bones=wind` | up to 12 | The same Sapling tree with only 11 bones, one for each of its lowest branches, on a still trunk, swaying in the wind. A capsule the size of a person walks through its lowest branches and shakes them, so some leaves fall. The debug panel turns it off and sets its strength, up to 5 |
 | Without bones | `?bones=0` | up to 500 | The same model, with its armature stripped at load as if exported without one. Sways in the wind on the GPU; the pointer pushes the crown. Several of them are one `LeafForest` |
 
 - `?trees=N` sets how many. They stand on a grid, each turned and scaled a little. The GLB and the leaf textures are loaded once.
@@ -34,7 +34,7 @@ Every kind of tree the library supports can be tried, alone or several at once:
 ## Use it as a library
 
 ```bash
-npm install three github:PabloMesquida/three-living-trees#v0.6.0
+npm install three github:PabloMesquida/three-living-trees#v0.6.1
 ```
 
 Works with three 0.186.1 or newer (tested with 0.186.1 and 0.187.0).
@@ -73,6 +73,8 @@ Two kinds of tree work:
 - **Bones and wind:** a rigged tree created with `wind: true`. Meant for a few branch bones on a still trunk: those branches shake, and the whole tree sways in the wind like a static one (see "Bones and wind").
 
 Main options of `LeafTree.create`: `url` or `object` (an already loaded `Object3D`), `count`, `capacity`, `seed`, `textures`, `wind` (rigged trees), `branchRadius` (static trees, and rigged ones with wind), `groundY`, `ground`, `params`. The library needs a `WebGPURenderer` running on WebGPU; there is no WebGL fallback.
+
+`tree.bounds` is the box that holds the tree at rest, in world space (to frame it with the camera, or place a ground under it); `forest.bounds` is the same for a whole `LeafForest`. Measure a tree with it rather than with its meshes' `geometry.boundingBox`: a rigged GLB compressed with quantized positions (`gltf-transform meshopt`, `KHR_mesh_quantization`) keeps its vertices in -1..1 and its real size in the bones, so its geometry says it is 2 units tall. GLBs compressed with meshopt load as they are, quantized or not.
 
 Create the renderer with `alpha: false`. The leaves use `alphaToCoverage`, so their edges write an alpha below 1 to the canvas. With the default `alpha: true`, the page background shows through those pixels as thin lines (white ones on a white page). `LeafTree.create` warns once per renderer about this. If you do want a transparent canvas, ignore the warning, but expect those lines.
 
@@ -145,7 +147,13 @@ tree.removePusher(character)
 - In a tree with bones, every `branch*` bone whose span (base to tip) the capsule touches gets a push with that velocity, the same spring the pointer drives, and a kick when the capsule starts touching it. Leaves fall by the usual rule (`detachThreshold`, `gripVariation`, `detachProbability`).
 - In a tree without bones, and each tree of a `LeafForest`, a capsule inside the crown pushes the whole crown, as the pointer does.
 - `strength` scales its pushes (default 1, like the pointer). In the 6 m pine above, a walk at 1.2 m/s bends the lowest branches by about 4° and lets them spring back without dropping leaves; at `strength: 2` it drops about 190 of the 4300 leaves on those branches (of 10 000 in the tree), and a run at 3 m/s about 2000.
-- Each tree has its own pushers, so add the object to every tree it can reach. `tree.update()` moves them, after the pointer.
+- To change `radius`, `height` or `strength` while it moves, call `addPusher` again with the same object: it keeps tracking it where it was, with no jolt and no new kick on the branches it already touches. For example, a character that pushes harder when it runs:
+
+  ```js
+  tree.addPusher(character, { radius: 0.3, height: 1.7, strength: running ? 3 : 1 })
+  ```
+
+- Each tree has its own pushers, so add the object to every tree it can reach, each with its own strength if you like. `tree.update()` moves them, after the pointer.
 
 ### Exporting a static tree from Blender
 

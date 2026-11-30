@@ -15,7 +15,6 @@ const WALKER_RADIUS = 0.3
 const WALKER_HEIGHT = 1.7
 const WALKER_SPEED = 1.3 // m/s, a walk
 const WALKER_PATH = 0.17 // radius of its circle around the first tree, in tree heights: under the lowest ring of branches
-const WALKER_STRENGTH = 2 // its pushes: at 1 a walk bends the branches but drops no leaves
 
 const fail = (message) =>
 {
@@ -155,7 +154,14 @@ async function main()
         walker.name = 'walker'
         walker.castShadow = true
         scene.add(walker)
-        for(const leafTree of trees) leafTree.addPusher(walker, { radius: WALKER_RADIUS, height: WALKER_HEIGHT, strength: WALKER_STRENGTH })
+    }
+
+    // Calling addPusher again with the same object only changes its settings,
+    // so this also applies a new strength from the panel while it walks
+    const addWalker = () =>
+    {
+        if(walker === null) return
+        for(const leafTree of trees) leafTree.addPusher(walker, { radius: WALKER_RADIUS, height: WALKER_HEIGHT, strength: sceneParams.walkerStrength })
     }
 
     /**
@@ -165,6 +171,7 @@ async function main()
     const applyScene = () =>
     {
         sun.castShadow = sceneParams.shadows
+        addWalker()
     }
     applyScene()
 

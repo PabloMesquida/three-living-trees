@@ -55,6 +55,7 @@ const STRINGS = {
         debug: 'Debug',
         shadows: 'shadows',
         walker: 'walker (pushes branches)',
+        walkerStrength: 'walker strength',
         showAnchors: 'show anchors',
         stateColors: 'color by state',
         attached: 'attached ',
@@ -111,6 +112,7 @@ const STRINGS = {
         debug: 'Depuración',
         shadows: 'sombras',
         walker: 'caminante (empuja ramas)',
+        walkerStrength: 'fuerza del caminante',
         showAnchors: 'ver anclajes',
         stateColors: 'color por estado',
         attached: 'unidas   ',
@@ -218,7 +220,11 @@ export class DebugUI
 
         const debug = renderer.inspector.createParameters(t.debug)
         debug.add(sceneParams, 'shadows').name(t.shadows).onChange(onChange)
-        if(options.wind) debug.add(sceneParams, 'walker').name(t.walker).onChange(onChange)
+        if(options.wind)
+        {
+            debug.add(sceneParams, 'walker').name(t.walker).onChange(onChange)
+            debug.add(sceneParams, 'walkerStrength', 0, 5, 0.1).name(t.walkerStrength).onChange(onChange)
+        }
         debug.add(params, 'showAnchors').name(t.showAnchors).onChange(onChange)
         debug.add(params, 'stateColors').name(t.stateColors).onChange(onChange)
 

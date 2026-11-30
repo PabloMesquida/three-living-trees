@@ -4,7 +4,7 @@
  *
  * glb       the tree to load, by default the one below
  * bones     1 keeps the armature: branches the pointer shakes, expensive.
- *           wind: a pine with a few branch bones on a still trunk that also sways
+ *           wind: the same tree with a few branch bones on a still trunk that also sways
  *           in the wind (LeafTree's `wind`), with a walker that pushes its branches.
  *           0 strips it at load (as a Blender export without armature would):
  *           a static tree that sways in the wind, cheap. A GLB without an
@@ -31,7 +31,7 @@ const intOption = (name, fallback, min, max) =>
 
 // What the demo shows when the URL says nothing, and for bones=wind
 const DEFAULT_GLB = './models/sapling_test12_b.glb'
-const WIND_GLB = './models/pine_hybrid.glb'
+const WIND_GLB = './models/bark_hybrid.glb' // the default tree, reduced to 11 branch bones (prepare_sapling_tree.py --branch-bone-rings 9)
 
 /**
  * What each kind of tree allows. A rigged tree costs CPU every frame (its
@@ -127,5 +127,6 @@ export const leafTextures = [
  */
 export const sceneParams = {
     shadows: true,
-    walker: true // bones=wind: the capsule that walks through the branches
+    walker: true, // bones=wind: the capsule that walks through the branches
+    walkerStrength: 2 // its pushes (addPusher's strength): at 1 a walk bends the branches but drops no leaves
 }
