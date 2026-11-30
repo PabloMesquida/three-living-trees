@@ -10,6 +10,13 @@ import { createChecks } from './debug/checks.js'
 
 const MIN_OPEN_PANEL_WIDTH = 768 // narrower, the open settings would cover the tree
 
+// bones=wind: a capsule the size of a person that walks through the lowest branches
+const WALKER_RADIUS = 0.3
+const WALKER_HEIGHT = 1.7
+const WALKER_SPEED = 1.3 // m/s, a walk
+const WALKER_PATH = 0.17 // radius of its circle around the first tree, in tree heights: under the lowest ring of branches
+const WALKER_STRENGTH = 2 // its pushes: at 1 a walk bends the branches but drops no leaves
+
 const fail = (message) =>
 {
     const element = document.getElementById('fatal')
@@ -136,6 +143,21 @@ async function main()
 
     for(const leafTree of trees) leafTree.enablePointer(canvas, camera)
 
+    // bones=wind: the walker, pushing every tree it walks through (LeafTree.addPusher)
+    let walker = null
+    const walkerCentre = tree.object.localToWorld(tree.asset.base.clone())
+    const walkerPath = height * WALKER_PATH
+    let walkerAngle = 0
+    if(options.wind)
+    {
+        const geometry = new THREE.CapsuleGeometry(WALKER_RADIUS, WALKER_HEIGHT - WALKER_RADIUS * 2, 4, 16).translate(0, WALKER_HEIGHT * 0.5, 0)
+        walker = new THREE.Mesh(geometry, new THREE.MeshLambertNodeMaterial({ color: 0xc9a46a }))
+        walker.name = 'walker'
+        walker.castShadow = true
+        scene.add(walker)
+        for(const leafTree of trees) leafTree.addPusher(walker, { radius: WALKER_RADIUS, height: WALKER_HEIGHT, strength: WALKER_STRENGTH })
+    }
+
     /**
      * Settings: the trees' own (tree.set / tree.apply) plus the demo's scene.
      * The panels edit the first tree's params; every other tree copies them.
@@ -202,6 +224,15 @@ async function main()
         const deltaTime = timer.getDelta()
 
         controls.update()
+
+        // The walker goes round the first tree; stopped, it stands still and pushes nothing
+        if(walker !== null)
+        {
+            walker.visible = sceneParams.walker
+            if(sceneParams.walker && !state.paused) walkerAngle += deltaTime * WALKER_SPEED / walkerPath
+            walker.position.set(walkerCentre.x + Math.cos(walkerAngle) * walkerPath, groundY, walkerCentre.z + Math.sin(walkerAngle) * walkerPath)
+        }
+
         // A forest also takes the camera, to choose each tree's level of detail
         if(!state.paused) for(const leafTree of trees) leafTree.update(deltaTime, camera)
 
@@ -211,7 +242,7 @@ async function main()
 
     // Console access and scripted checks: `demo.checks.determinism()`, etc.
     // With several trees the checks run on the first one (demo.tree).
-    window.demo = { renderer, scene, camera, tree, trees, sceneParams, state }
+    window.demo = { renderer, scene, camera, tree, trees, sceneParams, state, walker }
     window.demo.checks = createChecks(window.demo)
 }
 

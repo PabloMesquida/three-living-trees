@@ -39,11 +39,11 @@ export class BasicPanel
 
         const kindLabel = select(
             'árbol',
-            [['con huesos', '1'], ['sin huesos', '0']],
-            tree.rigged ? '1' : '0', // what loaded, not what the URL asked for
+            [['con huesos', '1'], ['sin huesos', '0'], ['huesos y viento', 'wind']],
+            tree.wind ? 'wind' : tree.rigged ? '1' : '0', // what loaded, not what the URL asked for
             (bones) =>
             {
-                const limit = (bones === '1' ? TREE_LIMITS.rigged : TREE_LIMITS.static).maxTrees
+                const limit = { '1': TREE_LIMITS.rigged, '0': TREE_LIMITS.static, wind: TREE_LIMITS.wind }[bones].maxTrees
                 reloadWith({ bones, trees: Math.min(options.trees, limit) })
             }
         )
@@ -54,7 +54,9 @@ export class BasicPanel
 
         const note = document.createElement('p')
         note.className = 'note'
-        note.textContent = (tree.rigged
+        note.textContent = (tree.wind
+            ? `Huesos y viento: hasta ${TREE_LIMITS.wind.maxTrees} pinos. Pocas ramas con hueso, que la cápsula y el puntero sacuden, y todo se mece con el viento.`
+            : tree.rigged
             ? `Con huesos: hasta ${TREE_LIMITS.rigged.maxTrees} árboles. Ramas que el puntero sacude; caro (rig en CPU y skinning).`
             : `Sin huesos: hasta ${TREE_LIMITS.static.maxTrees} árboles. Se mecen con el viento en la GPU; el puntero empuja toda la copa.`) +
             (options.bones && !tree.rigged ? ` Ojo: ${options.glb} no tiene esqueleto, así que es estático.` : '')
@@ -87,7 +89,7 @@ export class BasicPanel
         const countLabel = slider('leafCount', options.trees > 1 ? 'hojas/árbol' : 'hojas', 0, tree.capacity, 1, (value) => value)
         const spontaneousLabel = slider('spontaneousFall', 'caída sola', 0, 1, 0.01, (value) => `${Math.round(value * 100)} %`)
         // Only a static tree sways in the wind
-        const swayLabel = tree.rigged ? null : slider('sway', 'vaivén', 0, 4, 0.05, (value) => value.toFixed(2))
+        const swayLabel = tree.sway === null ? null : slider('sway', 'vaivén', 0, 4, 0.05, (value) => value.toFixed(2))
 
         // Toggles
         const toggle = (key, text) =>

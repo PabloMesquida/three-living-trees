@@ -21,7 +21,7 @@ import { createRandom } from '../../lib/utils/random.js'
  */
 export async function createForest(renderer, options, leafTextures)
 {
-    const { glb, bones, trees: total, count, capacity, seed } = options
+    const { glb, bones, wind, trees: total, count, capacity, seed } = options
 
     const [template, textures] = await Promise.all([
         loadTreeScene(glb),
@@ -58,6 +58,7 @@ export async function createForest(renderer, options, leafTextures)
             count,
             capacity,
             seed: seed + i,
+            wind,
             textures: sharedTextures
         }))
     }

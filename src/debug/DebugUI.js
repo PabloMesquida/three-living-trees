@@ -1,4 +1,4 @@
-import { TREE_LIMITS, options, reloadWith, sceneParams, treeChoices } from '../config.js'
+import { KINDS, TREE_LIMITS, options, reloadWith, sceneParams, treeChoices } from '../config.js'
 
 /**
  * Debug interface: the Inspector's parameters panel for the controls, plus a
@@ -18,7 +18,7 @@ const STRINGS = {
     en: {
         scene: 'Scene',
         kind: 'tree',
-        kinds: ['with bones', 'without bones'],
+        kinds: ['with bones', 'without bones', 'bones and wind'],
         trees: (max) => `trees (max. ${max})`,
         textures: 'textures (0 = built-in leaf)',
         capacity: 'max. leaves per tree',
@@ -54,6 +54,7 @@ const STRINGS = {
         leafUpward: 'towards the sky',
         debug: 'Debug',
         shadows: 'shadows',
+        walker: 'walker (pushes branches)',
         showAnchors: 'show anchors',
         stateColors: 'color by state',
         attached: 'attached ',
@@ -73,7 +74,7 @@ const STRINGS = {
     es: {
         scene: 'Escena',
         kind: 'árbol',
-        kinds: ['con huesos', 'sin huesos'],
+        kinds: ['con huesos', 'sin huesos', 'huesos y viento'],
         trees: (max) => `árboles (máx. ${max})`,
         textures: 'texturas (0 = hoja propia)',
         capacity: 'máx. hojas por árbol',
@@ -109,6 +110,7 @@ const STRINGS = {
         leafUpward: 'hacia el cielo',
         debug: 'Depuración',
         shadows: 'sombras',
+        walker: 'caminante (empuja ramas)',
         showAnchors: 'ver anclajes',
         stateColors: 'color por estado',
         attached: 'unidas   ',
@@ -128,7 +130,7 @@ const STRINGS = {
 }
 
 // Kinds of tree, in the order of STRINGS.*.kinds: the value of ?bones
-const KIND_VALUES = ['1', '0']
+const KIND_VALUES = KINDS
 
 const range = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => from + i)
 
@@ -150,7 +152,7 @@ export class DebugUI
 
         // Scene: anything that sizes buffers or builds trees reloads the page
         const scene = {
-            kind: tree.rigged ? '1' : '0', // what loaded, not what the URL asked for
+            kind: tree.wind ? 'wind' : tree.rigged ? '1' : '0', // what loaded, not what the URL asked for
             trees: options.trees,
             textures: options.textures,
             capacity: options.capacity,
@@ -159,7 +161,7 @@ export class DebugUI
         const sceneGroup = renderer.inspector.createParameters(t.scene)
         sceneGroup.add(scene, 'kind', Object.fromEntries(t.kinds.map((label, i) => [label, KIND_VALUES[i]]))).name(t.kind).onChange(() =>
         {
-            const limit = (scene.kind === '1' ? TREE_LIMITS.rigged : TREE_LIMITS.static).maxTrees
+            const limit = { '1': TREE_LIMITS.rigged, '0': TREE_LIMITS.static, wind: TREE_LIMITS.wind }[scene.kind].maxTrees
             reloadWith({ bones: scene.kind, trees: Math.min(options.trees, limit) })
         })
         sceneGroup.add(scene, 'trees', [...new Set([...treeChoices(options.limits.maxTrees), options.trees])].sort((a, b) => a - b)).name(t.trees(options.limits.maxTrees)).onChange(() => reloadWith({ trees: scene.trees }))
@@ -176,11 +178,11 @@ export class DebugUI
         actions.add({ reset: () => trees.forEach((leafTree) => leafTree.reset()) }, 'reset').name(t.reset)
         actions.add({ shake: () => trees.forEach((leafTree) => leafTree.shakeAll()) }, 'shake').name(t.shake)
 
-        // Tree motion: the pointer pushes either kind; only a static tree sways in the wind
+        // Tree motion: the pointer pushes either kind; a static tree, or a rigged one with wind, sways
         const motion = renderer.inspector.createParameters(t.tree)
         motion.add(params, 'treeMotion').name(t.treeMotion).onChange(onChange)
         motion.add(params, 'motionStrength', 0, 3, 0.01).name(t.motionStrength).onChange(onChange)
-        if(!tree.rigged)
+        if(tree.sway !== null)
         {
             motion.add(params, 'sway', 0, 5, 0.05).name(t.sway).onChange(onChange)
             motion.add(params, 'swaySpeed', 0, 4, 0.05).name(t.swaySpeed).onChange(onChange)
@@ -216,6 +218,7 @@ export class DebugUI
 
         const debug = renderer.inspector.createParameters(t.debug)
         debug.add(sceneParams, 'shadows').name(t.shadows).onChange(onChange)
+        if(options.wind) debug.add(sceneParams, 'walker').name(t.walker).onChange(onChange)
         debug.add(params, 'showAnchors').name(t.showAnchors).onChange(onChange)
         debug.add(params, 'stateColors').name(t.stateColors).onChange(onChange)
 

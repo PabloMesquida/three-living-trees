@@ -4,6 +4,8 @@
  *
  * glb       the tree to load, by default the one below
  * bones     1 keeps the armature: branches the pointer shakes, expensive.
+ *           wind: a pine with a few branch bones on a still trunk that also sways
+ *           in the wind (LeafTree's `wind`), with a walker that pushes its branches.
  *           0 strips it at load (as a Blender export without armature would):
  *           a static tree that sways in the wind, cheap. A GLB without an
  *           armature is static either way (the panels say so)
@@ -27,8 +29,9 @@ const intOption = (name, fallback, min, max) =>
     return Number.isFinite(value) ? Math.min(Math.max(value, min), max) : fallback
 }
 
-// What the demo shows when the URL says nothing
+// What the demo shows when the URL says nothing, and for bones=wind
 const DEFAULT_GLB = './models/sapling_test12_b.glb'
+const WIND_GLB = './models/pine_hybrid.glb'
 
 /**
  * What each kind of tree allows. A rigged tree costs CPU every frame (its
@@ -38,8 +41,12 @@ const DEFAULT_GLB = './models/sapling_test12_b.glb'
  */
 export const TREE_LIMITS = {
     rigged: { maxTrees: 6, label: 'con huesos' },
-    static: { maxTrees: 500, label: 'sin huesos' } // several are one LeafForest
+    static: { maxTrees: 500, label: 'sin huesos' }, // several are one LeafForest
+    wind: { maxTrees: 12, label: 'huesos y viento' } // 11 bones each: the rig costs next to nothing
 }
+
+/** The kind of tree, the value of ?bones: 1 (rigged), 0 (static) or wind. */
+export const KINDS = ['1', '0', 'wind']
 
 /** The numbers of trees the panels offer: one by one at first, then spaced out. */
 export function treeChoices(max)
@@ -47,8 +54,10 @@ export function treeChoices(max)
     return [1, 2, 3, 4, 5, 6, 8, 12, 16, 24, 32, 48, 64, 100, 250, 500].filter((value) => value <= max)
 }
 
-const bones = query.get('bones') !== '0'
-const limits = bones ? TREE_LIMITS.rigged : TREE_LIMITS.static
+const kind = KINDS.includes(query.get('bones')) ? query.get('bones') : '1'
+const bones = kind !== '0'
+const wind = kind === 'wind'
+const limits = { '1': TREE_LIMITS.rigged, '0': TREE_LIMITS.static, wind: TREE_LIMITS.wind }[kind]
 const trees = intOption('trees', 1, 1, limits.maxTrees)
 
 // Leaves: per tree by default, and in total across every tree's buffers. A
@@ -67,8 +76,10 @@ export const options = {
     // Every setting, the counters and the profiler, unless #basic asks for the
     // small panel instead (#debug, from older links, gets the default anyway)
     debug: window.location.hash.toLowerCase() !== '#basic',
-    glb: query.get('glb') || DEFAULT_GLB,
+    glb: query.get('glb') || (wind ? WIND_GLB : DEFAULT_GLB),
+    kind,
     bones,
+    wind,
     limits,
     trees,
     count: Math.min(count, capacity),
@@ -115,5 +126,6 @@ export const leafTextures = [
  * Scene settings of the demo itself (not part of the library).
  */
 export const sceneParams = {
-    shadows: true
+    shadows: true,
+    walker: true // bones=wind: the capsule that walks through the branches
 }
