@@ -34,7 +34,7 @@ Every kind of tree the library supports can be tried, alone or several at once:
 ## Use it as a library
 
 ```bash
-npm install three github:PabloMesquida/three-living-trees#v0.6.1
+npm install three github:PabloMesquida/three-living-trees#v0.7.0
 ```
 
 Works with three 0.186.1 or newer (tested with 0.186.1 and 0.187.0).
@@ -272,6 +272,21 @@ Leaves are slightly curved instead of flat, with or without textures. `leafCurve
 - Shadows follow the curve.
 - Cost: 12 triangles per leaf instead of 2, in one draw call. Measured on the machine this was built on, at 1356×1249, with shadows: no measurable difference with one tree of 5000 leaves (12.6 ms per frame against 12.5), about 1.5 ms more with 24 static trees and 19 200 leaves, each its own `LeafTree` (24.3 ms against 22.8).
 - `leafCurve: 0` goes back to the 2-triangle plane, and may help on a GPU where vertices cost more than on this one. In a `LeafForest` of 100 trees and 60 000 leaves it made no measurable difference here.
+
+### Low poly leaves
+
+A share of the leaves can be drawn as opaque geometry instead: no texture, no transparency, no discarded pixels. A textured leaf is a rectangle cut out by its alpha, so it draws many pixels only to throw them away, and it samples every texture on each one. The low poly leaves skip all that.
+
+```js
+tree.set({ lowPolyRatio: 0.5, lowPolyShape: 'pine' }) // live, in a LeafForest too
+```
+
+- `lowPolyRatio` (default `0`): the share of the leaves drawn low poly, from 0 to 1. At 0 everything is exactly as without it, in image and in cost. Which leaves is fixed per leaf (a hash of its index), so a higher share only adds leaves. Each one keeps its anchor, size, life cycle, fall, curve, wind and pushes.
+- `lowPolyShape` (default `'pine'`): `'pine'`, a sprig of needles (21 triangles), or `'broadleaf'`, an oval, toothed leaf folded along its midrib (23 triangles).
+- The blade takes the mean color of the leaf's own texture (its opaque pixels), so dry variants stay yellow and dark ones dark. Without textures it takes `leafColor`. Their stem is `lowPolyStemColor` (default `'#5a4030'`).
+- They are a second mesh and draw call, opaque and double sided, and they cast the shadow of their real shape. Each mesh draws only its own leaves, from a list rebuilt on the CPU when the share or the leaf count changes.
+- Cost of the leaves alone on an Intel Iris Xe, at 1146×1314 and pixel ratio 1.5 with MSAA 4, with shadows. A tree of 5000 pine leaves: 4.5 ms textured, 3.8 ms at 50 %, 1.9 ms all low poly. A tree of 10 000 broadleaf leaves: 4.8, 3.2 and 2.2 ms.
+- Up close they are plainer than a photo. From afar, a low poly crown is a little denser and lighter than a textured one, which loses coverage with distance.
 
 ## Tech
 

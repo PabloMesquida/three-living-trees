@@ -46,6 +46,11 @@ const STRINGS = {
         leafSize: 'leaf scale',
         leafCurve: 'leaf curve',
         leafColor: 'leaf color',
+        lowPoly: 'Low poly leaves',
+        lowPolyRatio: 'low poly %',
+        lowPolyShape: 'shape',
+        lowPolyShapes: { pine: 'pine', broadleaf: 'broadleaf' },
+        lowPolyStemColor: 'stem color',
         orientation: 'Leaf orientation',
         leafAngle: 'angle to branch',
         leafAngleVariation: 'angle variation',
@@ -103,6 +108,11 @@ const STRINGS = {
         leafSize: 'escala hojas',
         leafCurve: 'curva hojas',
         leafColor: 'color hojas',
+        lowPoly: 'Hojas low poly',
+        lowPolyRatio: 'low poly %',
+        lowPolyShape: 'forma',
+        lowPolyShapes: { pine: 'pino', broadleaf: 'latifoliada' },
+        lowPolyStemColor: 'color del tallo',
         orientation: 'Orientación hojas',
         leafAngle: 'ángulo con la rama',
         leafAngleVariation: 'variación del ángulo',
@@ -206,6 +216,17 @@ export class DebugUI
         leaves.add(params, 'leafCurve', 0, 0.5, 0.01).name(t.leafCurve).onChange(onChange)
         // The color only drives the built-in leaf, drawn when there are no textures
         if(tree.textures.length === 0) leaves.addColor(params, 'leafColor').name(t.leafColor).onChange(onChange)
+
+        // Low poly leaves: the share as a percentage, params.lowPolyRatio from 0 to 1
+        const lowPoly = renderer.inspector.createParameters(t.lowPoly)
+        const share = { percent: Math.round(params.lowPolyRatio * 100) }
+        lowPoly.add(share, 'percent', 0, 100, 1).name(t.lowPolyRatio).onChange(() =>
+        {
+            params.lowPolyRatio = share.percent / 100
+            onChange()
+        })
+        lowPoly.add(params, 'lowPolyShape', Object.fromEntries(Object.entries(t.lowPolyShapes).map(([value, label]) => [label, value]))).name(t.lowPolyShape).onChange(onChange)
+        lowPoly.addColor(params, 'lowPolyStemColor').name(t.lowPolyStemColor).onChange(onChange)
 
         // Only sampled anchors can be reoriented; explicit ones keep their Blender orientation
         if(tree.anchors.frame !== null)

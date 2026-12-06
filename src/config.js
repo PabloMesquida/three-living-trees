@@ -15,6 +15,9 @@
  * textures  how many of the leaf textures to use, 0 to 5: 0 shows the library's
  *           built-in leaf (no images), e.g. ?textures=0 or ?textures=1
  * lang      language of the debug panel: en (default) or es
+ * lowPoly   share of the leaves drawn as low poly geometry at the start, 0 to 1
+ *           (params.lowPolyRatio), e.g. ?lowPoly=0.5
+ * shape     their shape: pine (default) or broadleaf (params.lowPolyShape)
  *
  * The panels change these by reloading the page with a new URL (see reloadWith()).
  * The live parameters of the trees and their leaves are the library's
@@ -87,7 +90,10 @@ export const options = {
     seed: intOption('seed', 1, 0, 0x7fffffff),
     textures: intOption('textures', 5, 0, 5),
     // Language of the debug panel: en (default) or es
-    lang: query.get('lang') === 'es' ? 'es' : 'en'
+    lang: query.get('lang') === 'es' ? 'es' : 'en',
+    // The trees' starting params.lowPolyRatio and params.lowPolyShape (live in the panel)
+    lowPoly: Math.min(Math.max(Number(query.get('lowPoly')) || 0, 0), 1),
+    shape: query.get('shape') === 'broadleaf' ? 'broadleaf' : 'pine'
 }
 
 /**

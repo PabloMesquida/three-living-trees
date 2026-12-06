@@ -22,6 +22,7 @@ import { createRandom } from '../../lib/utils/random.js'
 export async function createForest(renderer, options, leafTextures)
 {
     const { glb, bones, wind, trees: total, count, capacity, seed } = options
+    const params = { lowPolyRatio: options.lowPoly, lowPolyShape: options.shape }
 
     const [template, textures] = await Promise.all([
         loadTreeScene(glb),
@@ -35,7 +36,7 @@ export async function createForest(renderer, options, leafTextures)
         const transforms = Array.from({ length: total }, () => new THREE.Object3D())
         layOut(transforms, seed, new THREE.Box3().setFromObject(template))
 
-        const forest = await LeafForest.create(renderer, { object: template, transforms, count, capacity, seed, textures: sharedTextures })
+        const forest = await LeafForest.create(renderer, { object: template, transforms, count, capacity, seed, textures: sharedTextures, params })
 
         return { trees: [forest], bounds: forest.bounds }
     }
@@ -59,7 +60,8 @@ export async function createForest(renderer, options, leafTextures)
             capacity,
             seed: seed + i,
             wind,
-            textures: sharedTextures
+            textures: sharedTextures,
+            params
         }))
     }
 
