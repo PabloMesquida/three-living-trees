@@ -1,7 +1,7 @@
 {
   "name": "three-living-trees",
   "private": true,
-  "version": "0.7.1",
+  "version": "0.7.2",
   "description": "Trees whose leaves grow, fall and grow back, simulated on the GPU with Three.js WebGPU",
   "type": "module",
   "exports": {

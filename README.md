@@ -34,7 +34,7 @@ Every kind of tree the library supports can be tried, alone or several at once:
 ## Use it as a library
 
 ```bash
-npm install three github:PabloMesquida/three-living-trees#v0.7.1
+npm install three github:PabloMesquida/three-living-trees#v0.7.2
 ```
 
 Works with three 0.186.1 or newer (tested with 0.186.1 and 0.187.0).
@@ -260,6 +260,7 @@ The library ships no leaf images: like the tree's GLB, you supply them.
 
 - `textures` is optional and takes 1 to 5 entries `{ url | texture, weight, name }`. Each leaf picks one when the tree is created, in proportion to the weights; with a single texture every leaf uses it. More than 5 is an error.
 - Images: PNG or WebP with alpha, the stem at the bottom centre, any proportion. `leafSize` is the leaf's height and its width follows the image (width / height), so a 280 × 348 image makes a leaf 0.8 times as wide as it is tall. Textures of different proportions can be mixed in one tree.
+- Textures of the same size, loaded by `url` or as plain 8-bit images, go into one array texture, so each leaf reads only its own. Otherwise (different sizes, or compressed textures) they work the same, but every leaf reads all of its tree's textures: up close, with 5 textures, that costs about 3 ms more per frame on an integrated GPU.
 - A `texture` you load yourself is used as it is: set its `colorSpace` to `THREE.SRGBColorSpace`, and its `anisotropy` to `renderer.getMaxAnisotropy()` so leaves seen edge-on (e.g. on the ground, from low down) keep their detail. It must already be loaded (e.g. `await loader.loadAsync(url)`), because its proportion is read from its image. Textures given by `url` are set up by the library.
 - Without textures (or with `[]`) the leaves use a built-in leaf shape drawn in the shader, with no images, 0.6 times as wide as it is tall. Its color is `params.leafColor` (default `'#4f7a3a'`), changeable at any time with `tree.set({ leafColor: '#b5651d' })`. Shadows follow the leaf shape in both cases.
 
