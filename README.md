@@ -34,7 +34,7 @@ Every kind of tree the library supports can be tried, alone or several at once:
 ## Use it as a library
 
 ```bash
-npm install three github:PabloMesquida/three-living-trees#v0.7.0
+npm install three github:PabloMesquida/three-living-trees#v0.7.1
 ```
 
 Works with three 0.186.1 or newer (tested with 0.186.1 and 0.187.0).
@@ -282,7 +282,7 @@ tree.set({ lowPolyRatio: 0.5, lowPolyShape: 'pine' }) // live, in a LeafForest t
 ```
 
 - `lowPolyRatio` (default `0`): the share of the leaves drawn low poly, from 0 to 1. At 0 everything is exactly as without it, in image and in cost. Which leaves is fixed per leaf (a hash of its index), so a higher share only adds leaves. Each one keeps its anchor, size, life cycle, fall, curve, wind and pushes.
-- `lowPolyShape` (default `'pine'`): `'pine'`, a sprig of needles (21 triangles), or `'broadleaf'`, an oval, toothed leaf folded along its midrib (23 triangles).
+- `lowPolyShape` (default `'pine'`): `'pine'`, a sprig of needles (13 triangles), or `'broadleaf'`, an oval, toothed leaf folded along its midrib (23 triangles).
 - The blade takes the mean color of the leaf's own texture (its opaque pixels), so dry variants stay yellow and dark ones dark. Without textures it takes `leafColor`. Their stem is `lowPolyStemColor` (default `'#5a4030'`).
 - They are a second mesh and draw call, opaque and double sided, and they cast the shadow of their real shape. Each mesh draws only its own leaves, from a list rebuilt on the CPU when the share or the leaf count changes.
 - Cost of the leaves alone on an Intel Iris Xe, at 1146×1314 and pixel ratio 1.5 with MSAA 4, with shadows. A tree of 5000 pine leaves: 4.5 ms textured, 3.8 ms at 50 %, 1.9 ms all low poly. A tree of 10 000 broadleaf leaves: 4.8, 3.2 and 2.2 ms.
